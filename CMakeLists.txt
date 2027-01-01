@@ -28,6 +28,12 @@ else()
                             UNICODE _UNICODE)
 endif()
 
+# MinGW: link the C++ runtime statically so the binaries run under a Proton
+# prefix without shipping libstdc++-6.dll / libgcc_s_seh-1.dll / libwinpthread-1.dll.
+if(MINGW)
+    add_link_options(-static -static-libgcc -static-libstdc++)
+endif()
+
 add_library(zzz_touch_hook SHARED
     hook/dllmain.cpp
     hook/touch_hook.cpp

@@ -201,6 +201,13 @@ bool LaunchSuspendedAndInject(const std::wstring& gamePath,
     if (ResumeThread(pi.hThread) == static_cast<DWORD>(-1))
         return fail(L"ResumeThread failed");
 
+    // Under Proton/dwproton the game requires a live steam.exe ancestor.
+    // Keep this launcher running for the whole game session so the Steam stub
+    // that started us stays alive too.
+    WaitForSingleObject(pi.hProcess, INFINITE);
+    DWORD exitCode = 0;
+    GetExitCodeProcess(pi.hProcess, &exitCode);
+    wprintf(L"[launch] game exited: %lu\n", exitCode);
     CloseHandle(pi.hThread);
     CloseHandle(pi.hProcess);
     return true;
